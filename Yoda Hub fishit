@@ -1,0 +1,79 @@
+-- Load KrakenWare Library
+local KrakenWare = loadstring(game:HttpGet("https://rawscripts.net/raw/Fish-It!-KrakenWare-Keyless-67442"))()
+
+-- Create main window
+local Window = KrakenWare:CreateWindow({
+    Title = "Project Yoda",
+    Description = "Fish it",
+    Icon = "rbxassetid://107232731410445",
+    Size = UDim2.fromOffset(580, 460),
+    Theme = "Dark",
+    Keybind = Enum.KeyCode.K,
+})
+
+-- Create Discord tab
+local DiscordTab = Window:CreateTab({
+    Name = "Discord",
+    Icon = "rbxassetid://0",
+})
+
+-- Discord Section
+local DiscordSection = DiscordTab:CreateSection("Join our Discord server!")
+
+-- Discord API Integration
+local InviteCode = "89Ax5JB9qw"
+local DiscordAPI = "https://discord.com/api/v10/invites/" .. InviteCode .. "?with_counts=true&with_expiration=true"
+
+local success, Response = pcall(function()
+    local HttpService = game:GetService("HttpService")
+    local HttpResponse = request({
+        Url = DiscordAPI,
+        Method = "GET",
+        Headers = {
+            ["User-Agent"] = "KrakenWare/Example",
+            ["Accept"] = "application/json"
+        }
+    })
+    return HttpService:JSONDecode(HttpResponse.Body)
+end)
+
+if success and Response and Response.guild then
+    -- Display Discord server info
+    DiscordSection:CreateLabel({
+        Text = "Server: " .. tostring(Response.guild.name),
+    })
+    
+    DiscordSection:CreateLabel({
+        Text = tostring(Response.guild.description or "Join our community!"),
+    })
+    
+    DiscordSection:CreateButton({
+        Name = "Copy Discord Link",
+        Callback = function()
+            if setclipboard then
+                setclipboard("https://discord.gg/" .. InviteCode)
+                KrakenWare:Notify({
+                    Title = "Discord Link Copied",
+                    Description = "Discord invite copied to clipboard!",
+                    Duration = 3,
+                })
+            end
+        end
+    })
+else
+    -- Fallback if API call fails
+    DiscordSection:CreateButton({
+        Name = "Join Peachy Hub Discord",
+        Description = "Copy Discord invite link.",
+        Callback = function()
+            if setclipboard then
+                setclipboard("https://discord.gg/" .. InviteCode)
+                KrakenWare:Notify({
+                    Title = "Discord Link Copied",
+                    Description = "Discord invite copied to clipboard!",
+                    Duration = 3,
+                })
+            end
+        end
+    })
+end
